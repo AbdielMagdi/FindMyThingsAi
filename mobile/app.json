@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "FindMyThings AI",
+    "slug": "findmythings-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "splash": {
+      "backgroundColor": "#0F172A",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.findmythings.ai",
+      "infoPlist": {
+        "NSCameraUsageDescription": "FindMyThings AI uses your camera to photograph cupboards, shelves, and objects for automated visual inventory detection.",
+        "NSPhotoLibraryUsageDescription": "FindMyThings AI accesses your photo library so you can register household items or search by reference image.",
+        "NSMicrophoneUsageDescription": "FindMyThings AI uses your microphone for voice-based object search."
+      }
+    },
+    "android": {
+      "package": "com.findmythings.ai",
+      "adaptiveIcon": {
+        "backgroundColor": "#4F46E5"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow FindMyThings AI to use your camera to scan shelves, drawers, and objects."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow FindMyThings AI to access your photos to register or search for items."
+        }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Allow FindMyThings AI to record voice queries for intelligent object search."
+        }
+      ]
+    ]
+  }
+}
