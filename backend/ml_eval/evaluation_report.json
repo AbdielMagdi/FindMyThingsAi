@@ -1,0 +1,290 @@
+{
+  "evaluated_at": "2026-12-09T07:07:53Z",
+  "faiss_persistence_verified": true,
+  "yolo_detection": {
+    "model_name": "yolov8n.pt",
+    "images_evaluated": 10,
+    "total_objects_detected": 55,
+    "valid_crops_extracted": 55,
+    "expected_object_hit_rate": 1.0,
+    "avg_inference_ms": 104.88,
+    "per_image": [
+      {
+        "id": "hh_laptop_desk",
+        "filename": "laptop_desk.jpg",
+        "detected_count": 10,
+        "detected_labels": [
+          "refrigerator",
+          "oven",
+          "dining table",
+          "orange",
+          "orange",
+          "refrigerator",
+          "orange",
+          "orange"
+        ],
+        "matched_expected_labels": [
+          "dining table",
+          "oven",
+          "refrigerator"
+        ],
+        "inference_time_ms": 241.7
+      },
+      {
+        "id": "hh_workspace_laptop",
+        "filename": "workspace_laptop.jpg",
+        "detected_count": 9,
+        "detected_labels": [
+          "person",
+          "bowl",
+          "bowl",
+          "bowl",
+          "oven",
+          "bowl",
+          "potted plant",
+          "cup"
+        ],
+        "matched_expected_labels": [
+          "bowl",
+          "cup",
+          "oven",
+          "person"
+        ],
+        "inference_time_ms": 87.52
+      },
+      {
+        "id": "hh_living_room_couch",
+        "filename": "living_room.jpg",
+        "detected_count": 11,
+        "detected_labels": [
+          "tv",
+          "chair",
+          "person",
+          "chair",
+          "potted plant",
+          "vase",
+          "refrigerator",
+          "dining table"
+        ],
+        "matched_expected_labels": [
+          "chair",
+          "clock",
+          "dining table",
+          "potted plant",
+          "tv",
+          "vase"
+        ],
+        "inference_time_ms": 76.52
+      },
+      {
+        "id": "hh_bedroom_workspace",
+        "filename": "desk_computer.jpg",
+        "detected_count": 2,
+        "detected_labels": [
+          "person",
+          "skis"
+        ],
+        "matched_expected_labels": [
+          "person",
+          "skis"
+        ],
+        "inference_time_ms": 68.93
+      },
+      {
+        "id": "hh_teddy_toys",
+        "filename": "teddy_shelf.jpg",
+        "detected_count": 2,
+        "detected_labels": [
+          "refrigerator",
+          "oven"
+        ],
+        "matched_expected_labels": [
+          "oven",
+          "refrigerator"
+        ],
+        "inference_time_ms": 114.09
+      },
+      {
+        "id": "hh_desk_electronics",
+        "filename": "study_laptop.jpg",
+        "detected_count": 7,
+        "detected_labels": [
+          "bus",
+          "bus",
+          "bus",
+          "person",
+          "person",
+          "person",
+          "person"
+        ],
+        "matched_expected_labels": [
+          "bus",
+          "person"
+        ],
+        "inference_time_ms": 131.84
+      },
+      {
+        "id": "hh_books_clock",
+        "filename": "desk_clock.jpg",
+        "detected_count": 5,
+        "detected_labels": [
+          "person",
+          "person",
+          "person",
+          "person",
+          "baseball bat"
+        ],
+        "matched_expected_labels": [
+          "baseball bat",
+          "person"
+        ],
+        "inference_time_ms": 111.92
+      },
+      {
+        "id": "hh_office_laptop",
+        "filename": "office_laptop.jpg",
+        "detected_count": 1,
+        "detected_labels": [
+          "toilet"
+        ],
+        "matched_expected_labels": [
+          "toilet"
+        ],
+        "inference_time_ms": 69.32
+      },
+      {
+        "id": "hh_pizza_dining",
+        "filename": "coffee_cup_laptop.jpg",
+        "detected_count": 3,
+        "detected_labels": [
+          "pizza",
+          "person",
+          "person"
+        ],
+        "matched_expected_labels": [
+          "person",
+          "pizza"
+        ],
+        "inference_time_ms": 67.88
+      },
+      {
+        "id": "hh_formal_necktie",
+        "filename": "backpack_suitcase.jpg",
+        "detected_count": 5,
+        "detected_labels": [
+          "person",
+          "person",
+          "tie",
+          "tie",
+          "car"
+        ],
+        "matched_expected_labels": [
+          "car",
+          "person",
+          "tie"
+        ],
+        "inference_time_ms": 79.03
+      }
+    ]
+  },
+  "image_to_image_retrieval": {
+    "queries": 10,
+    "recall_at_1": 1.0,
+    "recall_at_3": 1.0,
+    "mrr": 1.0
+  },
+  "text_to_image_retrieval": {
+    "model_name": "openai/clip-vit-base-patch32",
+    "queries": 20,
+    "recall_at_1": 0.85,
+    "recall_at_3": 0.95,
+    "mrr": 0.8958
+  },
+  "text_to_text_retrieval": {
+    "model_name": "sentence-transformers/all-MiniLM-L6-v2",
+    "queries": 20,
+    "recall_at_1": 0.95,
+    "recall_at_3": 1.0,
+    "mrr": 0.975
+  },
+  "easyocr": {
+    "documents_evaluated": 4,
+    "keyword_recall": 1.0,
+    "doc_type_accuracy": 1.0,
+    "pii_redaction_recall": 1.0,
+    "per_document": [
+      {
+        "id": "doc_warranty",
+        "expected_type": "warranty",
+        "predicted_type": "warranty",
+        "confidence": 0.7774,
+        "matched_keywords": [
+          "WARRANTY",
+          "Anker",
+          "65W",
+          "2028"
+        ],
+        "redacted_fields": [
+          "email",
+          "phone"
+        ],
+        "inference_time_ms": 3659.69
+      },
+      {
+        "id": "doc_receipt",
+        "expected_type": "receipt",
+        "predicted_type": "receipt",
+        "confidence": 0.8369,
+        "matched_keywords": [
+          "RECEIPT",
+          "Screwdriver",
+          "Subtotal",
+          "Total"
+        ],
+        "redacted_fields": [
+          "credit_card"
+        ],
+        "inference_time_ms": 3497.18
+      },
+      {
+        "id": "doc_bill",
+        "expected_type": "bill",
+        "predicted_type": "bill",
+        "confidence": 0.7019,
+        "matched_keywords": [
+          "ELECTRICITY",
+          "BILL",
+          "Invoice",
+          "Amount"
+        ],
+        "redacted_fields": [
+          "bank_account"
+        ],
+        "inference_time_ms": 2731.04
+      },
+      {
+        "id": "doc_label",
+        "expected_type": "label",
+        "predicted_type": "label",
+        "confidence": 0.7453,
+        "matched_keywords": [
+          "MODEL",
+          "INPUT",
+          "MALAYSIA"
+        ],
+        "redacted_fields": [],
+        "inference_time_ms": 2259.68
+      }
+    ]
+  },
+  "visual_change_detection": {
+    "latency_ms": 2576.86,
+    "summary": {
+      "added_count": 5,
+      "missing_count": 7,
+      "moved_count": 0,
+      "unchanged_count": 5
+    },
+    "items_count": 17
+  }
+}

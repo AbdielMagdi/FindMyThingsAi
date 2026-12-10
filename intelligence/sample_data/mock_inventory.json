@@ -1,0 +1,280 @@
+{
+  "household_id": "hh-rivera-001",
+  "household_name": "Rivera Family Home",
+  "reference_now": "2026-12-10T10:00:00Z",
+  "locations": [
+    {
+      "id": "loc-study-drawer-1",
+      "path": "Home > Bedroom > Study Table > Drawer 1",
+      "last_scanned_at": "2026-12-09T18:00:00Z"
+    },
+    {
+      "id": "loc-study-desk-top",
+      "path": "Home > Study Room > Desk > Top Drawer",
+      "last_scanned_at": "2026-12-08T12:00:00Z"
+    },
+    {
+      "id": "loc-wardrobe-top",
+      "path": "Home > Bedroom > Wardrobe > Top Shelf",
+      "last_scanned_at": "2026-11-20T09:00:00Z"
+    },
+    {
+      "id": "loc-kitchen-cabinet",
+      "path": "Home > Kitchen > Storage Cabinet",
+      "last_scanned_at": "2026-10-15T14:00:00Z"
+    },
+    {
+      "id": "loc-living-console",
+      "path": "Home > Living Room > TV Console",
+      "last_scanned_at": "2026-12-05T16:00:00Z"
+    }
+  ],
+  "objects": [
+    {
+      "object_id": "obj-laptop-001",
+      "household_id": "hh-rivera-001",
+      "name": "MacBook Pro Laptop",
+      "category": "Electronics",
+      "location_id": "loc-study-drawer-1",
+      "location_path": "Home > Bedroom > Study Table > Drawer 1",
+      "tags": ["laptop", "macbook", "computer", "work"],
+      "bbox": { "x": 0.10, "y": 0.15, "width": 0.35, "height": 0.28 },
+      "embedding": [0.92, 0.18, 0.10, 0.05, 0.32, 0.08],
+      "is_archived": false,
+      "last_verified_at": "2026-12-09T10:00:00Z",
+      "primary_image_url": "https://storage.example.local/objects/laptop.jpg"
+    },
+    {
+      "object_id": "obj-charger-002",
+      "household_id": "hh-rivera-001",
+      "name": "USB-C Laptop Charger",
+      "category": "Chargers & Cables",
+      "location_id": "loc-study-drawer-1",
+      "location_path": "Home > Bedroom > Study Table > Drawer 1",
+      "tags": ["charger", "usb-c", "adapter", "laptop", "black"],
+      "bbox": { "x": 0.50, "y": 0.20, "width": 0.18, "height": 0.15 },
+      "embedding": [0.85, 0.42, 0.12, 0.06, 0.28, 0.09],
+      "is_archived": false,
+      "last_verified_at": "2026-12-09T10:00:00Z",
+      "primary_image_url": "https://storage.example.local/objects/charger.jpg"
+    },
+    {
+      "object_id": "obj-mouse-003",
+      "household_id": "hh-rivera-001",
+      "name": "Wireless Mouse",
+      "category": "Electronics",
+      "location_id": "loc-study-drawer-1",
+      "location_path": "Home > Bedroom > Study Table > Drawer 1",
+      "tags": ["mouse", "wireless", "laptop", "bluetooth"],
+      "bbox": { "x": 0.72, "y": 0.25, "width": 0.14, "height": 0.12 },
+      "embedding": [0.80, 0.22, 0.50, 0.11, 0.20, 0.10],
+      "is_archived": false,
+      "last_verified_at": "2026-12-09T10:00:00Z",
+      "primary_image_url": "https://storage.example.local/objects/mouse.jpg"
+    },
+    {
+      "object_id": "obj-bag-004",
+      "household_id": "hh-rivera-001",
+      "name": "Laptop Bag",
+      "category": "Bags & Travel",
+      "location_id": "loc-wardrobe-top",
+      "location_path": "Home > Bedroom > Wardrobe > Top Shelf",
+      "tags": ["bag", "backpack", "laptop", "sleeve"],
+      "bbox": { "x": 0.20, "y": 0.22, "width": 0.40, "height": 0.45 },
+      "embedding": [0.35, 0.85, 0.25, 0.10, 0.24, 0.12],
+      "is_archived": false,
+      "last_verified_at": "2026-11-25T09:00:00Z",
+      "primary_image_url": "https://storage.example.local/objects/laptop_bag.jpg"
+    },
+    {
+      "object_id": "obj-calc-005",
+      "household_id": "hh-rivera-001",
+      "name": "Black Scientific Calculator",
+      "category": "Stationery",
+      "location_id": "loc-study-desk-top",
+      "location_path": "Home > Study Room > Desk > Top Drawer",
+      "tags": ["calculator", "black", "scientific", "casio"],
+      "bbox": { "x": 0.15, "y": 0.50, "width": 0.18, "height": 0.24 },
+      "embedding": [0.20, 0.18, 0.90, 0.30, 0.10, 0.12],
+      "is_archived": false,
+      "last_verified_at": "2026-12-07T14:00:00Z",
+      "primary_image_url": "https://storage.example.local/objects/calculator.jpg"
+    },
+    {
+      "object_id": "obj-headphones-006",
+      "household_id": "hh-rivera-001",
+      "name": "Sony Noise-Cancelling Headphones",
+      "category": "Electronics",
+      "location_id": "loc-living-console",
+      "location_path": "Home > Living Room > TV Console",
+      "tags": ["headphones", "sony", "audio", "wireless"],
+      "bbox": { "x": 0.55, "y": 0.40, "width": 0.22, "height": 0.24 },
+      "embedding": [0.15, 0.30, 0.20, 0.90, 0.15, 0.12],
+      "is_archived": false,
+      "last_verified_at": "2026-12-01T10:00:00Z",
+      "primary_image_url": "https://storage.example.local/objects/headphones.jpg"
+    },
+    {
+      "object_id": "obj-screwdriver-007",
+      "household_id": "hh-rivera-001",
+      "name": "Small Phillips Screwdriver",
+      "category": "Tools",
+      "location_id": "loc-kitchen-cabinet",
+      "location_path": "Home > Kitchen > Storage Cabinet",
+      "tags": ["screwdriver", "small", "tool", "phillips"],
+      "bbox": { "x": 0.10, "y": 0.70, "width": 0.25, "height": 0.08 },
+      "embedding": [0.10, 0.10, 0.12, 0.15, 0.95, 0.18],
+      "is_archived": false,
+      "last_verified_at": "2026-10-15T10:00:00Z",
+      "primary_image_url": "https://storage.example.local/objects/screwdriver.jpg"
+    },
+    {
+      "object_id": "obj-warranty-008",
+      "household_id": "hh-rivera-001",
+      "name": "Anker Charger Warranty Card",
+      "category": "Documents",
+      "location_id": "loc-study-desk-top",
+      "location_path": "Home > Study Room > Desk > Top Drawer",
+      "tags": ["warranty", "document", "anker", "charger", "receipt"],
+      "bbox": null,
+      "embedding": [0.12, 0.15, 0.14, 0.10, 0.18, 0.95],
+      "is_archived": false,
+      "last_verified_at": "2026-12-08T10:00:00Z",
+      "primary_image_url": "https://storage.example.local/objects/warranty.jpg"
+    }
+  ],
+  "observations": [
+    {
+      "id": "obs-001",
+      "object_id": "obj-laptop-001",
+      "object_name": "MacBook Pro Laptop",
+      "household_id": "hh-rivera-001",
+      "location_id": "loc-study-drawer-1",
+      "location_path": "Home > Bedroom > Study Table > Drawer 1",
+      "observation_type": "registered",
+      "confirmation_status": "confirmed",
+      "observed_by_user_id": "user-alex",
+      "observed_by_name": "Alex Rivera",
+      "confidence": 0.95,
+      "note": "Initial visual registration.",
+      "observed_at": "2026-11-15T09:00:00Z"
+    },
+    {
+      "id": "obs-002",
+      "object_id": "obj-laptop-001",
+      "object_name": "MacBook Pro Laptop",
+      "household_id": "hh-rivera-001",
+      "location_id": "loc-study-drawer-1",
+      "location_path": "Home > Bedroom > Study Table > Drawer 1",
+      "observation_type": "confirmed",
+      "confirmation_status": "confirmed",
+      "observed_by_user_id": "user-alex",
+      "observed_by_name": "Alex Rivera",
+      "confidence": 0.97,
+      "note": "Confirmed present before travel.",
+      "observed_at": "2026-12-09T10:00:00Z"
+    },
+    {
+      "id": "obs-003",
+      "object_id": "obj-bag-004",
+      "object_name": "Laptop Bag",
+      "household_id": "hh-rivera-001",
+      "location_id": "loc-study-drawer-1",
+      "location_path": "Home > Bedroom > Study Table > Drawer 1",
+      "observation_type": "registered",
+      "confirmation_status": "confirmed",
+      "observed_by_user_id": "user-alex",
+      "observed_by_name": "Alex Rivera",
+      "confidence": 0.91,
+      "note": "Originally stored next to laptop.",
+      "observed_at": "2026-11-15T09:05:00Z"
+    },
+    {
+      "id": "obs-004",
+      "object_id": "obj-bag-004",
+      "object_name": "Laptop Bag",
+      "household_id": "hh-rivera-001",
+      "location_id": "loc-wardrobe-top",
+      "location_path": "Home > Bedroom > Wardrobe > Top Shelf",
+      "observation_type": "moved",
+      "confirmation_status": "confirmed",
+      "observed_by_user_id": "user-alex",
+      "observed_by_name": "Alex Rivera",
+      "confidence": null,
+      "note": "Moved to wardrobe top shelf for storage.",
+      "observed_at": "2026-11-25T09:00:00Z"
+    },
+    {
+      "id": "obs-005",
+      "object_id": "obj-calc-005",
+      "object_name": "Black Scientific Calculator",
+      "household_id": "hh-rivera-001",
+      "location_id": "loc-study-drawer-1",
+      "location_path": "Home > Bedroom > Study Table > Drawer 1",
+      "observation_type": "registered",
+      "confirmation_status": "confirmed",
+      "observed_by_user_id": "user-alex",
+      "observed_by_name": "Alex Rivera",
+      "confidence": 0.89,
+      "note": "First registered in Bedroom Study Table Drawer 1.",
+      "observed_at": "2026-11-20T11:00:00Z"
+    },
+    {
+      "id": "obs-006",
+      "object_id": "obj-calc-005",
+      "object_name": "Black Scientific Calculator",
+      "household_id": "hh-rivera-001",
+      "location_id": "loc-study-desk-top",
+      "location_path": "Home > Study Room > Desk > Top Drawer",
+      "observation_type": "moved",
+      "confirmation_status": "confirmed",
+      "observed_by_user_id": "user-maya",
+      "observed_by_name": "Maya Rivera",
+      "confidence": null,
+      "note": "Moved to Study Room Desk Top Drawer for exam prep.",
+      "observed_at": "2026-12-07T14:00:00Z"
+    }
+  ],
+  "search_events": [
+    {
+      "id": "srch-001",
+      "household_id": "hh-rivera-001",
+      "user_id": "user-alex",
+      "query_type": "text",
+      "query_text": "Where is my laptop?",
+      "matched_object_ids": ["obj-laptop-001"],
+      "top_object_id": "obj-laptop-001",
+      "created_at": "2026-12-08T08:00:00Z"
+    },
+    {
+      "id": "srch-002",
+      "household_id": "hh-rivera-001",
+      "user_id": "user-alex",
+      "query_type": "voice",
+      "query_text": "Find my USB-C charger",
+      "matched_object_ids": ["obj-charger-002"],
+      "top_object_id": "obj-charger-002",
+      "created_at": "2026-12-08T08:04:00Z"
+    },
+    {
+      "id": "srch-003",
+      "household_id": "hh-rivera-001",
+      "user_id": "user-alex",
+      "query_type": "text",
+      "query_text": "Where did I keep my laptop bag?",
+      "matched_object_ids": ["obj-bag-004"],
+      "top_object_id": "obj-bag-004",
+      "created_at": "2026-12-08T08:09:00Z"
+    },
+    {
+      "id": "srch-004",
+      "household_id": "hh-rivera-001",
+      "user_id": "user-alex",
+      "query_type": "text",
+      "query_text": "wireless mouse",
+      "matched_object_ids": ["obj-mouse-003"],
+      "top_object_id": "obj-mouse-003",
+      "created_at": "2026-12-08T08:12:00Z"
+    }
+  ]
+}

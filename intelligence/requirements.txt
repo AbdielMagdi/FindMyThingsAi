@@ -1,0 +1,18 @@
+# FindMyThings AI - Member 4 Intelligence & Integration Dependencies
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.10.0,<3.0.0
+python-multipart>=0.0.18,<1.0.0
+httpx>=0.28.0,<1.0.0
+
+# Numerical / Optimal Matching (optional fallback built in)
+numpy>=1.26.0,<3.0.0
+scipy>=1.13.0,<2.0.0
+
+# Optional Speech-to-Text Providers (install any one for live audio transcription):
+# faster-whisper>=1.0.3
+# openai-whisper>=20231117
+# SpeechRecognition>=3.10.4
+
+# Testing
+pytest>=8.3.0,<9.0.0

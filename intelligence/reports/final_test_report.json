@@ -1,0 +1,79 @@
+{
+  "generated_at": "2026-12-10T10:52:41.185114Z",
+  "module": "FindMyThings AI - Member 4 Intelligence & Integration",
+  "workflow_summary": {
+    "total_workflows": 8,
+    "passed_workflows": 8,
+    "workflow_success_rate": 1.0
+  },
+  "retrieval_accuracy": {
+    "text_search_top1": 1.0,
+    "image_search_top1": 1.0,
+    "voice_search_top1": 1.0
+  },
+  "api_latency_ms": {
+    "register_multiple_objects_ms": 0.17,
+    "text_search_avg_ms": 29.34,
+    "image_search_avg_ms": 0.21,
+    "voice_search_avg_ms": 5.36,
+    "location_history_ms": 4.73,
+    "freshness_calculation_ms": 6.26,
+    "storage_comparison_ms": 9.78,
+    "confirm_movement_ms": 5.72,
+    "recommendations_ms": 7.57
+  },
+  "workflows": [
+    {
+      "name": "Register multiple objects",
+      "passed": true,
+      "latency_ms": 0.17
+    },
+    {
+      "name": "Text search retrieval",
+      "passed": true,
+      "accuracy_top1": 1.0,
+      "latency_ms": 29.34
+    },
+    {
+      "name": "Reference image search (CLIP adapter)",
+      "passed": true,
+      "accuracy_top1": 1.0,
+      "latency_ms": 0.21
+    },
+    {
+      "name": "Voice search (STT + semantic query)",
+      "passed": true,
+      "accuracy_top1": 1.0,
+      "latency_ms": 5.36
+    },
+    {
+      "name": "Retrieve last recorded location & freshness",
+      "passed": true,
+      "latency_ms": 10.99
+    },
+    {
+      "name": "Compare old vs new storage scan",
+      "passed": true,
+      "latency_ms": 9.78
+    },
+    {
+      "name": "Confirm object movements & additions",
+      "passed": true,
+      "latency_ms": 5.72
+    },
+    {
+      "name": "Recommend evidence-backed related objects",
+      "passed": true,
+      "latency_ms": 7.57
+    }
+  ],
+  "member3_verified_ml_benchmark": {
+    "yolo_expected_object_hit_rate": 1.0,
+    "yolo_avg_inference_ms": 104.88,
+    "clip_image_to_image_recall_at_1": 1.0,
+    "clip_text_to_image_recall_at_1": 0.85,
+    "st_text_to_text_recall_at_1": 0.95,
+    "easyocr_keyword_recall": 1.0,
+    "easyocr_pii_redaction_recall": 1.0
+  }
+}

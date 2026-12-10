@@ -1,0 +1,40 @@
+{
+  "household_id": "hh-rivera-001",
+  "queries": [
+    {
+      "filename": "voice_charger.wav",
+      "transcript": "Um, hey, where is my USB-C charger?",
+      "expected_normalized": "usb-c charger",
+      "expected_top_object_id": "obj-charger-002",
+      "expected_intent": "locate_object"
+    },
+    {
+      "filename": "voice_calculator.wav",
+      "transcript": "Find my black scientific calculator please.",
+      "expected_normalized": "black scientific calculator",
+      "expected_top_object_id": "obj-calc-005",
+      "expected_intent": "locate_object"
+    },
+    {
+      "filename": "voice_headphones.wav",
+      "transcript": "Where did I keep my headphones?",
+      "expected_normalized": "headphones",
+      "expected_top_object_id": "obj-headphones-006",
+      "expected_intent": "locate_object"
+    },
+    {
+      "filename": "voice_screwdriver.wav",
+      "transcript": "Find the small screwdriver",
+      "expected_normalized": "small screwdriver",
+      "expected_top_object_id": "obj-screwdriver-007",
+      "expected_intent": "locate_object"
+    },
+    {
+      "filename": "voice_warranty.wav",
+      "transcript": "Locate my Anker charger warranty card",
+      "expected_normalized": "anker charger warranty card",
+      "expected_top_object_id": "obj-warranty-008",
+      "expected_intent": "find_document"
+    }
+  ]
+}

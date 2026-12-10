@@ -1,0 +1,49 @@
+{
+  "household_id": "hh-rivera-001",
+  "location_id": "loc-study-drawer-1",
+  "location_path": "Home > Bedroom > Study Table > Drawer 1",
+  "previous_image_url": "https://storage.example.local/scans/drawer1_before.jpg",
+  "new_image_url": "https://storage.example.local/scans/drawer1_after.jpg",
+  "yolo_detection_response": {
+    "image_id": "img-scan-042",
+    "uploaded_image_url": "https://storage.example.local/scans/drawer1_after.jpg",
+    "image_width": 1280,
+    "image_height": 720,
+    "model_name": "yolov8n.pt",
+    "inference_time_ms": 98.4,
+    "detections": [
+      {
+        "detection_id": "det-001",
+        "label": "laptop",
+        "category": "Electronics",
+        "confidence": 0.94,
+        "bbox": { "x": 0.11, "y": 0.16, "width": 0.34, "height": 0.27 },
+        "embedding": [0.91, 0.19, 0.11, 0.05, 0.31, 0.08]
+      },
+      {
+        "detection_id": "det-002",
+        "label": "mouse",
+        "category": "Electronics",
+        "confidence": 0.88,
+        "bbox": { "x": 0.71, "y": 0.24, "width": 0.15, "height": 0.12 },
+        "embedding": [0.79, 0.23, 0.49, 0.11, 0.21, 0.10]
+      },
+      {
+        "detection_id": "det-003",
+        "label": "headphones",
+        "category": "Electronics",
+        "confidence": 0.86,
+        "bbox": { "x": 0.48, "y": 0.45, "width": 0.20, "height": 0.22 },
+        "embedding": [0.16, 0.29, 0.21, 0.89, 0.14, 0.12]
+      },
+      {
+        "detection_id": "det-004",
+        "label": "Hardcover Notebook",
+        "category": "Stationery",
+        "confidence": 0.85,
+        "bbox": { "x": 0.25, "y": 0.62, "width": 0.18, "height": 0.20 },
+        "embedding": [0.05, 0.08, 0.12, 0.09, 0.14, 0.96]
+      }
+    ]
+  }
+}
