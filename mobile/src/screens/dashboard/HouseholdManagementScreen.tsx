@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
-  Alert,
   Modal,
   ScrollView,
   StyleSheet,
@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { AppButton, AppInput, ScreenHeader, SectionHeader } from '../../components';
+import { AppButton, AppInput, EmptyState, ScreenHeader, SectionHeader } from '../../components';
 import { useHousehold } from '../../context/HouseholdContext';
 import { useToast } from '../../context/ToastContext';
 import { AppStackParamList } from '../../navigation/types';
@@ -46,6 +46,16 @@ export const HouseholdManagementScreen: React.FC<Props> = ({ navigation }) => {
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<HouseholdRole>('member');
   const [busy, setBusy] = useState(false);
+  const [memberToRemove, setMemberToRemove] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshHouseholds();
+    }, [refreshHouseholds])
+  );
 
   const handleCreateHousehold = async () => {
     const err = validateRequired(hhName, 'Household name');
@@ -120,26 +130,25 @@ export const HouseholdManagementScreen: React.FC<Props> = ({ navigation }) => {
 
   const handleRemoveMember = (memberId: string, name: string) => {
     if (!activeHousehold) return;
-    Alert.alert(
-      'Remove Member',
-      `Remove ${name} from ${activeHousehold.name}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await getApiService().removeHouseholdMember(activeHousehold.id, memberId);
-              await refreshHouseholds();
-              showToast(`${name} removed`, 'info');
-            } catch (e) {
-              showToast(e instanceof Error ? e.message : 'Remove failed', 'error');
-            }
-          },
-        },
-      ]
-    );
+    setMemberToRemove({ id: memberId, name });
+  };
+
+  const confirmRemoveMember = async () => {
+    if (!activeHousehold || !memberToRemove) return;
+    setBusy(true);
+    try {
+      await getApiService().removeHouseholdMember(
+        activeHousehold.id,
+        memberToRemove.id
+      );
+      await refreshHouseholds(activeHousehold.id);
+      showToast(`${memberToRemove.name} removed`, 'info');
+      setMemberToRemove(null);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Remove failed', 'error');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -160,6 +169,15 @@ export const HouseholdManagementScreen: React.FC<Props> = ({ navigation }) => {
           actionLabel="Join by Code"
           onAction={() => setJoinModalOpen(true)}
         />
+        {households.length === 0 && (
+          <EmptyState
+            icon="home-outline"
+            title="No households yet"
+            message="Create your own household or join an existing one with an invite code."
+            actionLabel="Create Household"
+            onAction={() => setCreateModalOpen(true)}
+          />
+        )}
         {households.map((hh) => {
           const isActive = hh.id === activeHousehold?.id;
           return (
@@ -349,6 +367,38 @@ export const HouseholdManagementScreen: React.FC<Props> = ({ navigation }) => {
               <AppButton
                 title="Join"
                 onPress={handleJoinHousehold}
+                loading={busy}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Remove Member Confirmation Modal (Cross-platform: Web, iOS, Android) */}
+      <Modal
+        visible={Boolean(memberToRemove)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setMemberToRemove(null)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Remove Member</Text>
+            <Text style={styles.rbacText}>
+              Remove {memberToRemove?.name} from {activeHousehold?.name}?
+            </Text>
+            <View style={styles.modalButtons}>
+              <AppButton
+                title="Cancel"
+                variant="outline"
+                onPress={() => setMemberToRemove(null)}
+                style={{ flex: 1 }}
+              />
+              <AppButton
+                title="Remove"
+                variant="danger"
+                onPress={confirmRemoveMember}
                 loading={busy}
                 style={{ flex: 1 }}
               />

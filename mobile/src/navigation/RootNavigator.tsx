@@ -39,7 +39,7 @@ const NavTheme = {
 
 export const RootNavigator: React.FC = () => {
   const { isReady } = useAppConfig();
-  const { isLoading, isAuthenticated } = useAuth();
+  const { user, isLoading, isAuthenticated } = useAuth();
 
   if (!isReady || isLoading) {
     return <SplashScreen />;
@@ -47,10 +47,10 @@ export const RootNavigator: React.FC = () => {
 
   return (
     <NavigationContainer theme={NavTheme}>
-      {!isAuthenticated ? (
+      {!isAuthenticated || !user ? (
         <AuthNavigator />
       ) : (
-        <AppStack.Navigator screenOptions={{ headerShown: false }}>
+        <AppStack.Navigator key={user.id} screenOptions={{ headerShown: false }}>
           <AppStack.Screen name="MainTabs" component={MainTabNavigator} />
 
           {/* Household & Hierarchical Storage Locations */}

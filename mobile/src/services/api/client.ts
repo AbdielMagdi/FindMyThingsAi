@@ -1,7 +1,7 @@
 /**
  * Axios HTTP client configured for the FindMyThings AI FastAPI backend.
  * Handles dynamic base URLs, JWT Bearer tokens, multipart image/audio uploads,
- * and normalized error reporting.
+ * automatic 401 session-expiry notification, and normalized error reporting.
  */
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import { Platform } from 'react-native';
@@ -30,13 +30,21 @@ const DEFAULT_TIMEOUT = Number(process.env.EXPO_PUBLIC_API_TIMEOUT_MS) || 30000;
 
 let authToken: string | null = null;
 let currentBaseUrl: string = DEFAULT_BASE_URL;
+let unauthorizedHandler: (() => void) | null = null;
 
 export function setApiAuthToken(token: string | null): void {
   authToken = token;
+  if (!token && apiClient.defaults.headers.common) {
+    delete apiClient.defaults.headers.common.Authorization;
+  }
 }
 
 export function getApiAuthToken(): string | null {
   return authToken;
+}
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
 }
 
 export function setApiBaseUrl(url: string): void {
@@ -60,7 +68,19 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   config.baseURL = currentBaseUrl;
   if (authToken) {
     config.headers.Authorization = `Bearer ${authToken}`;
+  } else {
+    delete config.headers.Authorization;
   }
+
+  // On Web, let the browser automatically set `multipart/form-data; boundary=...`
+  if (
+    Platform.OS === 'web' &&
+    typeof FormData !== 'undefined' &&
+    config.data instanceof FormData
+  ) {
+    delete config.headers['Content-Type'];
+  }
+
   return config;
 });
 
@@ -79,6 +99,17 @@ apiClient.interceptors.response.use(
     }
 
     const status = error.response.status;
+    const reqUrl = error.config?.url ?? '';
+    const isAuthCredentialRoute =
+      reqUrl.includes('/auth/login') ||
+      reqUrl.includes('/auth/register') ||
+      reqUrl.includes('/auth/logout');
+
+    // Automatically clear stale/revoked sessions on 401 from protected routes
+    if (status === 401 && !isAuthCredentialRoute && authToken && unauthorizedHandler) {
+      unauthorizedHandler();
+    }
+
     const rawDetail = error.response.data?.detail;
     let message = `Request failed (${status})`;
 

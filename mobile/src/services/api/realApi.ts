@@ -4,6 +4,7 @@
  * Never fabricates fake AI results if the backend is unavailable — errors
  * propagate clearly to the UI.
  */
+import { Platform } from 'react-native';
 import {
   AuthResponse,
   ComparisonReport,
@@ -35,6 +36,11 @@ import {
 import { apiClient, appendFileToFormData, setApiAuthToken } from './client';
 import { API_ENDPOINTS } from './endpoints';
 import { IApiService, ObjectQueryFilters } from './interface';
+
+const MULTIPART_CONFIG =
+  Platform.OS === 'web'
+    ? undefined
+    : { headers: { 'Content-Type': 'multipart/form-data' } };
 
 export const realApiService: IApiService = {
   mode: 'real',
@@ -192,7 +198,7 @@ export const realApiService: IApiService = {
       const { data } = await apiClient.post<InventoryObject>(
         API_ENDPOINTS.OBJECTS,
         formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
+        MULTIPART_CONFIG
       );
       return data;
     }
@@ -272,7 +278,7 @@ export const realApiService: IApiService = {
     const { data } = await apiClient.post<DetectionResponse>(
       API_ENDPOINTS.AI_UPLOAD_DETECT,
       formData,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
+      MULTIPART_CONFIG
     );
     return data;
   },
@@ -294,7 +300,7 @@ export const realApiService: IApiService = {
     const { data } = await apiClient.post<OCRResult>(
       API_ENDPOINTS.AI_OCR_EXTRACT,
       formData,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
+      MULTIPART_CONFIG
     );
     return data;
   },
@@ -326,7 +332,7 @@ export const realApiService: IApiService = {
     const { data } = await apiClient.post<SearchResponse>(
       API_ENDPOINTS.AI_SEARCH_IMAGE,
       formData,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
+      MULTIPART_CONFIG
     );
     return data;
   },
@@ -353,7 +359,7 @@ export const realApiService: IApiService = {
     const { data } = await apiClient.post<SearchResponse>(
       API_ENDPOINTS.AI_SEARCH_VOICE,
       formData,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
+      MULTIPART_CONFIG
     );
     return data;
   },
@@ -392,7 +398,7 @@ export const realApiService: IApiService = {
     const { data } = await apiClient.post<ComparisonReport>(
       API_ENDPOINTS.INTELLIGENCE_COMPARE,
       formData,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
+      MULTIPART_CONFIG
     );
     return data;
   },

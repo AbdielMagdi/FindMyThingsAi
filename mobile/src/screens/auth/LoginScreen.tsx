@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -17,7 +17,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { AuthStackParamList } from '../../navigation/types';
 import { COLORS, RADIUS, SHADOWS, SPACING, TYPOGRAPHY } from '../../utils/theme';
-import { isValidEmail, validatePassword } from '../../utils/validation';
+import { isValidEmail } from '../../utils/validation';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
@@ -31,13 +31,26 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
   const [password, setPassword] = useState(useMockApi ? 'password123' : '');
   const [emailError, setEmailError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    setAuthError(null);
+    if (useMockApi) {
+      setEmail('abinaya@findmythings.ai');
+      setPassword('password123');
+    } else {
+      setEmail('');
+      setPassword('');
+    }
+  }, [useMockApi]);
 
   const handleLogin = async () => {
     const eErr = isValidEmail(email) ? null : 'Please enter a valid email address.';
-    const pErr = validatePassword(password);
+    const pErr = password.trim().length > 0 ? null : 'Password is required.';
     setEmailError(eErr);
     setPasswordError(pErr);
+    setAuthError(null);
     if (eErr || pErr) return;
 
     setSubmitting(true);
@@ -45,10 +58,10 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       await login({ email: email.trim(), password });
       showToast('Welcome back to FindMyThings AI', 'success');
     } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : 'Unable to sign in. Please try again.',
-        'error'
-      );
+      const msg =
+        err instanceof Error ? err.message : 'Unable to sign in. Please try again.';
+      setAuthError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -103,6 +116,13 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
             }}
             error={passwordError}
           />
+
+          {authError && (
+            <View style={styles.authErrorBox}>
+              <Ionicons name="alert-circle-outline" size={16} color={COLORS.danger} />
+              <Text style={styles.authErrorText}>{authError}</Text>
+            </View>
+          )}
 
           <AppButton
             title="Sign In"
@@ -191,6 +211,20 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     marginTop: SPACING.sm,
+  },
+  authErrorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.xs,
+    backgroundColor: COLORS.dangerBg,
+    padding: SPACING.sm,
+    borderRadius: RADIUS.md,
+    marginBottom: SPACING.sm,
+  },
+  authErrorText: {
+    ...TYPOGRAPHY.caption,
+    color: COLORS.dangerText,
+    flex: 1,
   },
   modeCard: {
     marginTop: SPACING.xl,

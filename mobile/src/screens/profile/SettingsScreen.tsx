@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { AppButton, AppInput, ScreenHeader } from '../../components';
 import { useAppConfig } from '../../context/AppConfigContext';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { AppStackParamList } from '../../navigation/types';
 import { realApiService } from '../../services';
@@ -34,6 +35,7 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
     setFreshnessAlertDays,
     resetOnboarding,
   } = useAppConfig();
+  const { logout } = useAuth();
   const { showToast } = useToast();
 
   const [urlDraft, setUrlDraft] = useState(apiBaseUrl);
@@ -96,9 +98,13 @@ export const SettingsScreen: React.FC<Props> = ({ navigation }) => {
             <Switch
               value={useMockApi}
               onValueChange={async (val) => {
+                // Sign out first so tokens from Mock/Live modes never mix
+                await logout();
                 await toggleMockApi(val);
                 showToast(
-                  val ? 'Switched to UI Mock Mode' : 'Switched to Live FastAPI Backend',
+                  val
+                    ? 'Switched to UI Mock Mode — please sign in.'
+                    : 'Switched to Live FastAPI Backend — please sign in.',
                   'info'
                 );
               }}

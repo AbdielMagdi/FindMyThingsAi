@@ -2,9 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Alert,
   Modal,
   ScrollView,
   StyleSheet,
@@ -33,8 +32,14 @@ export const UserProfileScreen: React.FC = () => {
   const { showToast } = useToast();
 
   const [editOpen, setEditOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [nameInput, setNameInput] = useState(user?.full_name ?? '');
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setNameInput(user?.full_name ?? '');
+  }, [user?.full_name]);
 
   const handleSaveName = async () => {
     if (!nameInput.trim()) {
@@ -54,17 +59,18 @@ export const UserProfileScreen: React.FC = () => {
   };
 
   const handleLogout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out of FindMyThings AI?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign Out',
-        style: 'destructive',
-        onPress: async () => {
-          await logout();
-          showToast('Signed out', 'info');
-        },
-      },
-    ]);
+    setLogoutModalOpen(true);
+  };
+
+  const confirmLogout = async () => {
+    setSigningOut(true);
+    try {
+      await logout();
+      setLogoutModalOpen(false);
+      showToast('Signed out successfully', 'info');
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   const menuItems: Array<{
@@ -76,7 +82,7 @@ export const UserProfileScreen: React.FC = () => {
     {
       icon: 'people-outline',
       title: 'Household Management',
-      subtitle: `${activeHousehold?.name ?? 'None'} · Role: ${currentUserRole.toUpperCase()}`,
+      subtitle: `${activeHousehold?.name ?? 'None selected'} · Role: ${currentUserRole.toUpperCase()}`,
       onPress: () => navigation.navigate('HouseholdManagement'),
     },
     {
@@ -133,7 +139,9 @@ export const UserProfileScreen: React.FC = () => {
             <Text style={styles.email}>{user?.email ?? ''}</Text>
             <View style={styles.roleBadge}>
               <Text style={styles.roleText}>
-                {currentUserRole.toUpperCase()} · {activeHousehold?.name ?? 'No Household'}
+                {activeHousehold
+                  ? `${currentUserRole.toUpperCase()} · ${activeHousehold.name}`
+                  : 'No Household Selected'}
               </Text>
             </View>
           </View>
@@ -184,7 +192,12 @@ export const UserProfileScreen: React.FC = () => {
       </ScrollView>
 
       {/* Edit Name Modal */}
-      <Modal visible={editOpen} transparent animationType="fade">
+      <Modal
+        visible={editOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setEditOpen(false)}
+      >
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Update Display Name</Text>
@@ -204,6 +217,40 @@ export const UserProfileScreen: React.FC = () => {
                 title="Save"
                 onPress={handleSaveName}
                 loading={saving}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Sign Out Confirmation Modal (Cross-platform: Web, iOS, Android) */}
+      <Modal
+        visible={logoutModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setLogoutModalOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Sign Out</Text>
+            <Text style={styles.modalBody}>
+              Sign out of {user?.email ?? 'your account'}? Your authentication token and
+              active household selection will be cleared so you can safely switch users.
+            </Text>
+            <View style={styles.modalBtns}>
+              <AppButton
+                title="Cancel"
+                variant="outline"
+                onPress={() => setLogoutModalOpen(false)}
+                disabled={signingOut}
+                style={{ flex: 1 }}
+              />
+              <AppButton
+                title="Sign Out"
+                variant="danger"
+                onPress={confirmLogout}
+                loading={signingOut}
                 style={{ flex: 1 }}
               />
             </View>
@@ -300,5 +347,11 @@ const styles = StyleSheet.create({
     padding: SPACING.xl,
   },
   modalTitle: { ...TYPOGRAPHY.h2, color: COLORS.textPrimary, marginBottom: SPACING.md },
+  modalBody: {
+    ...TYPOGRAPHY.body,
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.lg,
+    lineHeight: 20,
+  },
   modalBtns: { flexDirection: 'row', gap: SPACING.sm },
 });

@@ -52,7 +52,16 @@ import {
 
 const delay = (ms = 260) => new Promise((res) => setTimeout(res, ms));
 
-let currentUser: User = { ...MOCK_USERS[0] };
+interface MockCredential {
+  user: User;
+  password: string;
+}
+
+let currentUser: User | null = { ...MOCK_USERS[0] };
+let mockCredentials: MockCredential[] = MOCK_USERS.map((u) => ({
+  user: { ...u },
+  password: 'password123',
+}));
 let households: Household[] = INITIAL_HOUSEHOLDS.map((h) => ({ ...h }));
 let members: HouseholdMember[] = INITIAL_MEMBERS.map((m) => ({ ...m }));
 let locations: Location[] = INITIAL_LOCATIONS.map((l) => ({ ...l }));
@@ -62,9 +71,30 @@ let searchEvents = INITIAL_SEARCH_EVENTS.map((se) => ({ ...se }));
 let coSearchPairs = INITIAL_CO_SEARCH_PAIRS.map((p) => ({ ...p }));
 const pendingComparisons = new Map<string, ComparisonReport>();
 
+function requireMockUser(): User {
+  if (!currentUser) {
+    throw new Error('Not authenticated. Please sign in.');
+  }
+  return currentUser;
+}
+
+function assertHouseholdAccess(householdId: string): void {
+  const activeUser = requireMockUser();
+  const isMember = members.some(
+    (m) => m.household_id === householdId && m.user_id === activeUser.id
+  );
+  if (!isMember) {
+    throw new Error('You do not have access to this household.');
+  }
+}
+
 /** Allows unit tests to reset mock state deterministically */
 export function resetMockState(): void {
   currentUser = { ...MOCK_USERS[0] };
+  mockCredentials = MOCK_USERS.map((u) => ({
+    user: { ...u },
+    password: 'password123',
+  }));
   households = INITIAL_HOUSEHOLDS.map((h) => ({ ...h }));
   members = INITIAL_MEMBERS.map((m) => ({ ...m }));
   locations = INITIAL_LOCATIONS.map((l) => ({ ...l }));
@@ -277,26 +307,23 @@ export const mockApiService: IApiService = {
 
   // --- Auth ---
   async login(payload: LoginRequest): Promise<AuthResponse> {
-    await delay(300);
-    if (!payload.email || !payload.password) {
+    await delay(220);
+    const emailNorm = payload.email?.trim().toLowerCase();
+    if (!emailNorm || !payload.password) {
       throw new Error('Email and password are required.');
     }
-    const existing = MOCK_USERS.find(
-      (u) => u.email.toLowerCase() === payload.email.trim().toLowerCase()
+    const cred = mockCredentials.find(
+      (c) => c.user.email.toLowerCase() === emailNorm
     );
-    currentUser = existing
-      ? { ...existing }
-      : {
-          id: 'user-1',
-          email: payload.email.trim(),
-          full_name: payload.email.split('@')[0] || 'Household Member',
-          created_at: new Date().toISOString(),
-        };
+    if (!cred || cred.password !== payload.password) {
+      throw new Error('Invalid email or password.');
+    }
+    currentUser = { ...cred.user };
 
     return {
-      user: currentUser,
+      user: { ...currentUser },
       tokens: {
-        access_token: 'mock-dev-jwt-token',
+        access_token: `mock-dev-jwt-${currentUser.id}`,
         token_type: 'bearer',
         expires_in: 86400,
       },
@@ -304,17 +331,26 @@ export const mockApiService: IApiService = {
   },
 
   async register(payload: RegisterRequest): Promise<AuthResponse> {
-    await delay(350);
-    currentUser = {
-      id: `user-${Date.now()}`,
-      email: payload.email.trim(),
+    await delay(250);
+    const emailNorm = payload.email.trim().toLowerCase();
+    const exists = mockCredentials.some(
+      (c) => c.user.email.toLowerCase() === emailNorm
+    );
+    if (exists) {
+      throw new Error('An account with this email already exists.');
+    }
+    const newUser: User = {
+      id: `user-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      email: emailNorm,
       full_name: payload.full_name.trim(),
       created_at: new Date().toISOString(),
     };
+    mockCredentials.push({ user: newUser, password: payload.password });
+    currentUser = { ...newUser };
     return {
-      user: currentUser,
+      user: { ...currentUser },
       tokens: {
-        access_token: 'mock-dev-jwt-token',
+        access_token: `mock-dev-jwt-${currentUser.id}`,
         token_type: 'bearer',
         expires_in: 86400,
       },
@@ -322,34 +358,44 @@ export const mockApiService: IApiService = {
   },
 
   async logout(): Promise<void> {
-    await delay(100);
+    await delay(80);
+    currentUser = null;
   },
 
   async getProfile(): Promise<User> {
-    await delay(150);
-    return { ...currentUser };
+    await delay(100);
+    return { ...requireMockUser() };
   },
 
   async updateProfile(payload: { full_name?: string; avatar_url?: string }): Promise<User> {
-    await delay(200);
+    await delay(150);
+    const active = requireMockUser();
     currentUser = {
-      ...currentUser,
+      ...active,
       ...payload,
       updated_at: new Date().toISOString(),
     };
+    const cred = mockCredentials.find((c) => c.user.id === currentUser!.id);
+    if (cred) cred.user = { ...currentUser };
     return { ...currentUser };
   },
 
   // --- Households ---
   async getHouseholds(): Promise<Household[]> {
-    await delay(150);
-    households.forEach((h) => recomputeLocationCounts(h.id));
-    return households.map((h) => ({ ...h }));
+    await delay(120);
+    const active = requireMockUser();
+    const memberHhIds = new Set(
+      members.filter((m) => m.user_id === active.id).map((m) => m.household_id)
+    );
+    const visible = households.filter((h) => memberHhIds.has(h.id));
+    visible.forEach((h) => recomputeLocationCounts(h.id));
+    return visible.map((h) => ({ ...h }));
   },
 
   async createHousehold(payload: CreateHouseholdRequest): Promise<Household> {
-    await delay(250);
-    const id = `hh-${Date.now()}`;
+    await delay(200);
+    const active = requireMockUser();
+    const id = `hh-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const inviteCode = `${payload.name
       .replace(/[^A-Za-z]/g, '')
       .slice(0, 5)
@@ -360,7 +406,7 @@ export const mockApiService: IApiService = {
       name: payload.name.trim(),
       description: payload.description?.trim() ?? null,
       invite_code: inviteCode,
-      created_by: currentUser.id,
+      created_by: active.id,
       member_count: 1,
       object_count: 0,
       created_at: new Date().toISOString(),
@@ -368,17 +414,17 @@ export const mockApiService: IApiService = {
     households.push(created);
 
     members.push({
-      id: `mem-${Date.now()}`,
+      id: `mem-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       household_id: id,
-      user_id: currentUser.id,
+      user_id: active.id,
       role: 'owner',
-      user: { ...currentUser },
+      user: { ...active },
       joined_at: new Date().toISOString(),
     });
 
     // Seed a default root "Home" location for the new household
     locations.push({
-      id: `loc-${Date.now()}`,
+      id: `loc-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       household_id: id,
       parent_id: null,
       name: 'Home',
@@ -390,11 +436,12 @@ export const mockApiService: IApiService = {
       updated_at: new Date().toISOString(),
     });
 
-    return created;
+    return { ...created };
   },
 
   async getHouseholdMembers(householdId: string): Promise<HouseholdMember[]> {
-    await delay(150);
+    await delay(120);
+    assertHouseholdAccess(householdId);
     return members.filter((m) => m.household_id === householdId);
   },
 
@@ -457,21 +504,37 @@ export const mockApiService: IApiService = {
   },
 
   async joinHouseholdByCode(inviteCode: string): Promise<Household> {
-    await delay(250);
+    await delay(200);
+    const active = requireMockUser();
     const found = households.find(
       (h) => h.invite_code.toUpperCase() === inviteCode.trim().toUpperCase()
     );
     if (!found) {
       throw new Error('No household found for that invite code.');
     }
+    const alreadyMember = members.some(
+      (m) => m.household_id === found.id && m.user_id === active.id
+    );
+    if (!alreadyMember) {
+      members.push({
+        id: `mem-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        household_id: found.id,
+        user_id: active.id,
+        role: 'member',
+        user: { ...active },
+        joined_at: new Date().toISOString(),
+      });
+      recomputeLocationCounts(found.id);
+    }
     return { ...found };
   },
 
   // --- Dashboard ---
   async getDashboard(householdId: string): Promise<DashboardStats> {
-    await delay(200);
+    await delay(150);
+    assertHouseholdAccess(householdId);
     recomputeLocationCounts(householdId);
-    const hh = households.find((h) => h.id === householdId) ?? households[0];
+    const hh = households.find((h) => h.id === householdId);
     const hhObjects = objects.filter(
       (o) => !o.is_archived && o.household_id === householdId
     );
@@ -593,7 +656,8 @@ export const mockApiService: IApiService = {
 
   // --- Inventory Objects ---
   async getObjects(filters: ObjectQueryFilters): Promise<InventoryObject[]> {
-    await delay(180);
+    await delay(150);
+    assertHouseholdAccess(filters.household_id);
     let result = objects.filter((o) => o.household_id === filters.household_id);
 
     if (!filters.include_archived) {
@@ -644,6 +708,8 @@ export const mockApiService: IApiService = {
 
   async registerObject(payload: RegisterObjectRequest): Promise<InventoryObject> {
     await delay(260);
+    const active = requireMockUser();
+    assertHouseholdAccess(payload.household_id);
     const now = new Date().toISOString();
     const id = `obj-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const locPath = getLocationPath(payload.location_id);
@@ -694,7 +760,7 @@ export const mockApiService: IApiService = {
         redetected_in_latest_scan: true,
       }),
       last_verified_at: now,
-      created_by: currentUser.id,
+      created_by: active.id,
       created_at: now,
       updated_at: now,
     };
@@ -706,8 +772,8 @@ export const mockApiService: IApiService = {
       object_id: id,
       location_id: payload.location_id,
       location_path: locPath,
-      observed_by_user_id: currentUser.id,
-      observed_by_name: currentUser.full_name,
+      observed_by_user_id: active.id,
+      observed_by_name: active.full_name,
       observation_type: 'registered',
       confidence: payload.detection_confidence ?? null,
       note: 'Registered with confirmed storage location.',
@@ -764,8 +830,8 @@ export const mockApiService: IApiService = {
         object_id: obj.id,
         location_id: obj.location_id,
         location_path: obj.location_path,
-        observed_by_user_id: currentUser.id,
-        observed_by_name: currentUser.full_name,
+        observed_by_user_id: requireMockUser().id,
+        observed_by_name: requireMockUser().full_name,
         observation_type: 'moved',
         note: `Location updated to ${obj.location_path}.`,
         observed_at: now,
@@ -814,8 +880,8 @@ export const mockApiService: IApiService = {
       object_id: obj.id,
       location_id: obj.location_id,
       location_path: obj.location_path,
-      observed_by_user_id: currentUser.id,
-      observed_by_name: currentUser.full_name,
+      observed_by_user_id: requireMockUser().id,
+      observed_by_name: requireMockUser().full_name,
       observation_type: 'confirmed',
       note: note?.trim() || 'Confirmed present by user.',
       observed_at: now,
@@ -849,7 +915,7 @@ export const mockApiService: IApiService = {
       obj.freshness = computeFreshnessReport(obj.id, obj.last_verified_at, {
         newer_location_image_exists: false,
         redetected_in_latest_scan: false,
-        reported_moved_by: currentUser.full_name,
+        reported_moved_by: requireMockUser().full_name,
       });
     }
 
@@ -860,8 +926,8 @@ export const mockApiService: IApiService = {
       object_id: obj.id,
       location_id: obj.location_id,
       location_path: obj.location_path,
-      observed_by_user_id: currentUser.id,
-      observed_by_name: currentUser.full_name,
+      observed_by_user_id: requireMockUser().id,
+      observed_by_name: requireMockUser().full_name,
       observation_type: 'moved',
       note:
         note?.trim() ||
@@ -982,7 +1048,7 @@ export const mockApiService: IApiService = {
     searchEvents.unshift({
       id: eventId,
       household_id: householdId,
-      user_id: currentUser.id,
+      user_id: requireMockUser().id,
       query_type: options?.documents_only ? 'ocr' : 'text',
       query_text: query,
       result_count: scored.length,
@@ -1021,7 +1087,7 @@ export const mockApiService: IApiService = {
     searchEvents.unshift({
       id: eventId,
       household_id: householdId,
-      user_id: currentUser.id,
+      user_id: requireMockUser().id,
       query_type: 'image',
       query_text: 'Visual reference image search',
       result_count: topMatches.length,
@@ -1084,7 +1150,7 @@ export const mockApiService: IApiService = {
         location_id: obj.location_id,
         location_path: obj.location_path,
         observed_by_user_id: obj.created_by,
-        observed_by_name: currentUser.full_name,
+        observed_by_name: requireMockUser().full_name,
         observation_type: 'registered',
         note: 'Initial storage registration.',
         observed_at: obj.created_at,
@@ -1207,8 +1273,8 @@ export const mockApiService: IApiService = {
             object_id: obj.id,
             location_id: obj.location_id,
             location_path: obj.location_path,
-            observed_by_user_id: currentUser.id,
-            observed_by_name: currentUser.full_name,
+            observed_by_user_id: requireMockUser().id,
+            observed_by_name: requireMockUser().full_name,
             observation_type: 'missing_in_scan',
             note: 'Marked possibly moved after storage comparison (not deleted).',
             observed_at: now,

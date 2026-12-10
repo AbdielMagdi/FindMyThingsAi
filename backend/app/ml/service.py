@@ -144,8 +144,12 @@ class MLApplicationService:
         redact_sensitive: bool = True,
     ) -> DetectionResponseOut:
         """Upload scan photo, run YOLO detection + crop extraction, and optional EasyOCR."""
-        if household_id and self.db is not None:
-            ensure_household_access(self.db, household_id, user, HouseholdRole.MEMBER)
+        if household_id is not None and self.db is not None:
+            cleaned_hh_id = household_id.strip()
+            if not cleaned_hh_id:
+                raise BadRequestError("household_id cannot be empty.")
+            ensure_household_access(self.db, cleaned_hh_id, user, HouseholdRole.MEMBER)
+            household_id = cleaned_hh_id
 
         if ml_registry.detector is None:
             raise ServiceUnavailableError(

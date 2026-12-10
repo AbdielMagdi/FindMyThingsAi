@@ -1,15 +1,31 @@
 /**
  * Household Context.
- * Manages active household selection, shared members, and Role-Based Access Control (RBAC).
+ * Manages per-user household memberships, active household selection, shared members,
+ * and Role-Based Access Control (RBAC).
+ *
+ * Guarantees:
+ * - Clears all household & member state immediately when user logs out or switches.
+ * - Persists active household per user (`@fmt_active_household_id:<userId>`) so one
+ *   user's selection never leaks into another user's session.
+ * - Eliminates stale React closures on `createHousehold` and `joinHousehold`.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { getApiService } from '../services';
 import { Household, HouseholdMember, HouseholdRole } from '../types/api';
 import { useAppConfig } from './AppConfigContext';
-import { useAuth } from './AuthContext';
+import { LEGACY_ACTIVE_HH_KEY, useAuth } from './AuthContext';
 
-const ACTIVE_HH_KEY = '@fmt_active_household_id';
+function activeHouseholdKeyForUser(userId: string): string {
+  return `${LEGACY_ACTIVE_HH_KEY}:${userId}`;
+}
 
 interface HouseholdContextValue {
   households: Household[];
@@ -19,9 +35,10 @@ interface HouseholdContextValue {
   canEditInventory: boolean;
   canManageMembers: boolean;
   isLoading: boolean;
+  error: string | null;
   inventoryRevision: number;
-  refreshHouseholds: () => Promise<void>;
-  selectHousehold: (householdId: string) => Promise<void>;
+  refreshHouseholds: (preferredHouseholdId?: string) => Promise<Household[]>;
+  selectHousehold: (householdId: string, candidateList?: Household[]) => Promise<void>;
   createHousehold: (name: string, description?: string) => Promise<Household>;
   joinHousehold: (inviteCode: string) => Promise<Household>;
   bumpInventoryRevision: () => void;
@@ -36,82 +53,158 @@ export const HouseholdProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [activeHousehold, setActiveHousehold] = useState<Household | null>(null);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [inventoryRevision, setInventoryRevision] = useState(0);
 
-  const loadMembers = useCallback(async (householdId: string) => {
+  // Track latest request ID to discard stale responses if user switches rapidly
+  const requestSeqRef = useRef(0);
+  const currentUserId = user?.id ?? null;
+
+  const loadMembers = useCallback(async (householdId: string, reqSeq?: number) => {
     try {
       const list = await getApiService().getHouseholdMembers(householdId);
+      if (reqSeq !== undefined && reqSeq !== requestSeqRef.current) return;
       setMembers(list);
     } catch {
+      if (reqSeq !== undefined && reqSeq !== requestSeqRef.current) return;
       setMembers([]);
     }
   }, []);
 
-  const refreshHouseholds = useCallback(async () => {
-    if (!isAuthenticated) {
-      setHouseholds([]);
-      setActiveHousehold(null);
-      setMembers([]);
-      return;
-    }
+  const refreshHouseholds = useCallback(
+    async (preferredHouseholdId?: string): Promise<Household[]> => {
+      const seq = ++requestSeqRef.current;
 
-    setIsLoading(true);
-    try {
-      const list = await getApiService().getHouseholds();
-      setHouseholds(list);
-
-      const savedId = await AsyncStorage.getItem(ACTIVE_HH_KEY);
-      const chosen =
-        list.find((h) => h.id === savedId) ?? list[0] ?? null;
-      setActiveHousehold(chosen);
-      if (chosen) {
-        await AsyncStorage.setItem(ACTIVE_HH_KEY, chosen.id);
-        await loadMembers(chosen.id);
+      if (!isAuthenticated || !currentUserId) {
+        setHouseholds([]);
+        setActiveHousehold(null);
+        setMembers([]);
+        setError(null);
+        setIsLoading(false);
+        return [];
       }
-    } catch {
-      // Errors handled by individual screens with retry UI
-    } finally {
-      setIsLoading(false);
-    }
-  }, [isAuthenticated, loadMembers]);
 
+      setIsLoading(true);
+      setError(null);
+      try {
+        const list = await getApiService().getHouseholds();
+        if (seq !== requestSeqRef.current) return list;
+
+        setHouseholds(list);
+
+        const storageKey = activeHouseholdKeyForUser(currentUserId);
+        const savedId =
+          preferredHouseholdId ?? (await AsyncStorage.getItem(storageKey));
+
+        // Only ever select a household that belongs to THIS authenticated user's list
+        const chosen =
+          (savedId ? list.find((h) => h.id === savedId) : undefined) ??
+          list[0] ??
+          null;
+
+        setActiveHousehold(chosen);
+
+        if (chosen) {
+          await AsyncStorage.setItem(storageKey, chosen.id);
+          await loadMembers(chosen.id, seq);
+        } else {
+          await AsyncStorage.removeItem(storageKey);
+          setMembers([]);
+        }
+        setInventoryRevision((r) => r + 1);
+        return list;
+      } catch (err) {
+        if (seq !== requestSeqRef.current) return [];
+        // Never retain previous user's household state on error
+        setHouseholds([]);
+        setActiveHousehold(null);
+        setMembers([]);
+        setError(
+          err instanceof Error ? err.message : 'Unable to load your households.'
+        );
+        return [];
+      } finally {
+        if (seq === requestSeqRef.current) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [isAuthenticated, currentUserId, loadMembers]
+  );
+
+  // Immediately clear prior user's state and load the newly authenticated user's households
   useEffect(() => {
+    setHouseholds([]);
+    setActiveHousehold(null);
+    setMembers([]);
+    setError(null);
     refreshHouseholds();
-  }, [refreshHouseholds, useMockApi]);
+  }, [currentUserId, isAuthenticated, useMockApi, refreshHouseholds]);
 
-  const selectHousehold = async (householdId: string) => {
-    const found = households.find((h) => h.id === householdId);
-    if (!found) return;
-    setActiveHousehold(found);
-    await AsyncStorage.setItem(ACTIVE_HH_KEY, found.id);
-    await loadMembers(found.id);
-    setInventoryRevision((r) => r + 1);
-  };
+  const selectHousehold = useCallback(
+    async (householdId: string, candidateList?: Household[]) => {
+      if (!currentUserId) return;
+      const pool = candidateList ?? households;
+      const found = pool.find((h) => h.id === householdId);
+      if (!found) return;
 
-  const createHousehold = async (name: string, description?: string) => {
-    const created = await getApiService().createHousehold({ name, description });
-    await refreshHouseholds();
-    await selectHousehold(created.id);
-    return created;
-  };
+      const seq = ++requestSeqRef.current;
+      setActiveHousehold(found);
+      await AsyncStorage.setItem(activeHouseholdKeyForUser(currentUserId), found.id);
+      await loadMembers(found.id, seq);
+      setInventoryRevision((r) => r + 1);
+    },
+    [currentUserId, households, loadMembers]
+  );
 
-  const joinHousehold = async (inviteCode: string) => {
-    const joined = await getApiService().joinHouseholdByCode(inviteCode);
-    await refreshHouseholds();
-    await selectHousehold(joined.id);
-    return joined;
-  };
+  const createHousehold = useCallback(
+    async (name: string, description?: string): Promise<Household> => {
+      const created = await getApiService().createHousehold({ name, description });
+      // Pass `created.id` directly to avoid stale React closure on `households`
+      const updatedList = await refreshHouseholds(created.id);
+      if (!updatedList.some((h) => h.id === created.id)) {
+        // Ensure active household is set even if a subsequent list call lags
+        setHouseholds((prev) => [created, ...prev.filter((h) => h.id !== created.id)]);
+        setActiveHousehold(created);
+        if (currentUserId) {
+          await AsyncStorage.setItem(
+            activeHouseholdKeyForUser(currentUserId),
+            created.id
+          );
+        }
+      }
+      return created;
+    },
+    [currentUserId, refreshHouseholds]
+  );
+
+  const joinHousehold = useCallback(
+    async (inviteCode: string): Promise<Household> => {
+      const joined = await getApiService().joinHouseholdByCode(inviteCode);
+      await refreshHouseholds(joined.id);
+      return joined;
+    },
+    [refreshHouseholds]
+  );
 
   const bumpInventoryRevision = useCallback(() => {
     setInventoryRevision((r) => r + 1);
   }, []);
 
   const currentMember = members.find(
-    (m) => m.user_id === user?.id || m.user.email === user?.email
+    (m) =>
+      (user?.id && m.user_id === user.id) ||
+      (user?.email && m.user.email.toLowerCase() === user.email.toLowerCase())
   );
-  const currentUserRole: HouseholdRole = currentMember?.role ?? 'owner';
-  const canEditInventory = currentUserRole !== 'viewer';
-  const canManageMembers = currentUserRole === 'owner' || currentUserRole === 'admin';
+  const currentUserRole: HouseholdRole =
+    currentMember?.role ??
+    (activeHousehold && user?.id && activeHousehold.created_by === user.id
+      ? 'owner'
+      : 'viewer');
+  const canEditInventory = Boolean(activeHousehold) && currentUserRole !== 'viewer';
+  const canManageMembers =
+    Boolean(activeHousehold) &&
+    (currentUserRole === 'owner' || currentUserRole === 'admin');
 
   return (
     <HouseholdContext.Provider
@@ -123,6 +216,7 @@ export const HouseholdProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         canEditInventory,
         canManageMembers,
         isLoading,
+        error,
         inventoryRevision,
         refreshHouseholds,
         selectHousehold,

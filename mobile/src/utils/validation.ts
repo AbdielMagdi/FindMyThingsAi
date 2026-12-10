@@ -6,9 +6,9 @@ export function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
 
-export function validatePassword(password: string): string | null {
-  if (!password || password.length < 6) {
-    return 'Password must be at least 6 characters long.';
+export function validatePassword(password: string, minLength = 6): string | null {
+  if (!password || password.length < minLength) {
+    return `Password must be at least ${minLength} characters long.`;
   }
   return null;
 }

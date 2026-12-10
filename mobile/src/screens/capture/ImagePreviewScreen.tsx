@@ -21,7 +21,7 @@ type Props = NativeStackScreenProps<AppStackParamList, 'ImagePreview'>;
 
 export const ImagePreviewScreen: React.FC<Props> = ({ navigation, route }) => {
   const { imageUri, purpose, locationId, locationPath } = route.params;
-  const { activeHousehold } = useHousehold();
+  const { activeHousehold, refreshHouseholds } = useHousehold();
   const { ocrRedactSensitive, useMockApi } = useAppConfig();
   const { showToast } = useToast();
 
@@ -29,8 +29,15 @@ export const ImagePreviewScreen: React.FC<Props> = ({ navigation, route }) => {
   const [processing, setProcessing] = useState(false);
 
   const handleProcess = async () => {
-    if (!activeHousehold) {
+    let targetHousehold = activeHousehold;
+    if (!targetHousehold) {
+      // Attempt one live refresh in case households were still loading after login
+      const fetched = await refreshHouseholds();
+      targetHousehold = fetched[0] ?? null;
+    }
+    if (!targetHousehold) {
       showToast('Please select or create a household first.', 'warning');
+      navigation.navigate('HouseholdManagement');
       return;
     }
 
@@ -39,7 +46,7 @@ export const ImagePreviewScreen: React.FC<Props> = ({ navigation, route }) => {
       const api = getApiService();
 
       if (purpose === 'image_search') {
-        const searchRes = await api.searchByImage(activeHousehold.id, imageUri);
+        const searchRes = await api.searchByImage(targetHousehold.id, imageUri);
         navigation.replace('SearchResults', {
           searchResponse: searchRes,
           referenceImageUri: imageUri,
@@ -58,7 +65,7 @@ export const ImagePreviewScreen: React.FC<Props> = ({ navigation, route }) => {
 
       // Default: YOLO object detection (+ optional EasyOCR for documents/bills)
       const detectionResponse = await api.detectObjectsInImage(imageUri, {
-        household_id: activeHousehold.id,
+        household_id: targetHousehold.id,
         run_ocr: runOcr,
         redact_sensitive: ocrRedactSensitive,
       });

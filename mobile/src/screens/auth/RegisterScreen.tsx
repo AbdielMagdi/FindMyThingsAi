@@ -36,7 +36,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
     const nextErrors: Record<string, string | null> = {
       fullName: validateRequired(fullName, 'Full name'),
       email: isValidEmail(email) ? null : 'Please enter a valid email address.',
-      password: validatePassword(password),
+      password: validatePassword(password, 8),
       confirmPassword:
         password === confirmPassword ? null : 'Passwords do not match.',
     };
@@ -115,7 +115,7 @@ export const RegisterScreen: React.FC<Props> = ({ navigation }) => {
           <AppInput
             label="Password"
             leftIcon="lock-closed-outline"
-            placeholder="Minimum 6 characters"
+            placeholder="Minimum 8 characters"
             isPassword
             value={password}
             onChangeText={(t) => {

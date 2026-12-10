@@ -45,7 +45,7 @@ const FRESHNESS_FILTERS = [
 export const InventoryScreen: React.FC = () => {
   const navigation = useNavigation<InvNav>();
   const route = useRoute<RouteProp<MainTabParamList, 'InventoryTab'>>();
-  const { activeHousehold, inventoryRevision } = useHousehold();
+  const { activeHousehold, isLoading: householdLoading, inventoryRevision } = useHousehold();
   const { useMockApi } = useAppConfig();
 
   const [items, setItems] = useState<InventoryObject[]>([]);
@@ -64,7 +64,11 @@ export const InventoryScreen: React.FC = () => {
   const fetchInventory = useCallback(
     async (isRefresh = false) => {
       if (!activeHousehold) {
+        // Explicitly clear previous user's inventory items
+        setItems([]);
+        setError(null);
         setLoading(false);
+        setRefreshing(false);
         return;
       }
       if (isRefresh) setRefreshing(true);
@@ -189,10 +193,18 @@ export const InventoryScreen: React.FC = () => {
         </ScrollView>
       </View>
 
-      {loading && items.length === 0 ? (
+      {(loading || householdLoading) && items.length === 0 ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={COLORS.primary} />
         </View>
+      ) : !activeHousehold ? (
+        <EmptyState
+          icon="home-outline"
+          title="No household selected"
+          message="Create or join a household first to view and manage your shared inventory."
+          actionLabel="Open Households"
+          onAction={() => navigation.navigate('HouseholdManagement')}
+        />
       ) : error ? (
         <EmptyState
           icon="cloud-offline-outline"

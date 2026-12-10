@@ -40,7 +40,14 @@ export const HomeDashboardScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<DashboardNav>();
   const { user } = useAuth();
-  const { activeHousehold, inventoryRevision, bumpInventoryRevision } = useHousehold();
+  const {
+    activeHousehold,
+    isLoading: householdLoading,
+    error: householdError,
+    inventoryRevision,
+    bumpInventoryRevision,
+    refreshHouseholds,
+  } = useHousehold();
   const { useMockApi } = useAppConfig();
   const { showToast } = useToast();
 
@@ -51,7 +58,11 @@ export const HomeDashboardScreen: React.FC = () => {
 
   const loadDashboard = useCallback(async (isRefresh = false) => {
     if (!activeHousehold) {
+      // Explicitly clear any previous user's dashboard stats
+      setStats(null);
+      setError(null);
       setLoading(false);
+      setRefreshing(false);
       return;
     }
     if (isRefresh) setRefreshing(true);
@@ -61,6 +72,7 @@ export const HomeDashboardScreen: React.FC = () => {
       const data = await getApiService().getDashboard(activeHousehold.id);
       setStats(data);
     } catch (err) {
+      setStats(null);
       setError(err instanceof Error ? err.message : 'Unable to load dashboard.');
     } finally {
       setLoading(false);
@@ -196,10 +208,27 @@ export const HomeDashboardScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
 
-        {loading && !stats ? (
+        {(loading || householdLoading) && !stats ? (
           <View style={styles.loadingWrap}>
             <ActivityIndicator size="large" color={COLORS.primary} />
           </View>
+        ) : !activeHousehold ? (
+          <EmptyState
+            icon="home-outline"
+            title={householdError ? 'Could not load households' : 'Set up your household'}
+            message={
+              householdError
+                ? householdError
+                : 'Create a household or join one using an invite code to start cataloging and detecting items.'
+            }
+            actionLabel={householdError ? 'Retry' : 'Create or Join Household'}
+            onAction={() =>
+              householdError
+                ? refreshHouseholds()
+                : navigation.navigate('HouseholdManagement')
+            }
+            variant={householdError ? 'error' : 'default'}
+          />
         ) : error ? (
           <EmptyState
             icon="cloud-offline-outline"
